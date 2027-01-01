@@ -1,26 +1,26 @@
 MESSENGERS OF PEACE AWARDS STUDIO
 
-Open index.html in the latest Chrome or Edge on a computer. Nothing to install.
-Keep the whole folder together.
+Open index.html, or the web link, in the latest Chrome or Edge on a computer.
+Nothing to install.
 
-1. Choose a photo. The background is removed and the person is placed for you.
-   Use Erase and Restore to correct an edge.
-2. Type the name, type a country to find its flag, press it, and set the category.
-3. Pick a design (Ocean, Midnight, Shape) and a size (Post, Story).
-4. Download an image (PNG) or a video (MP4), or a full set as a ZIP.
+1. Pick a design (Ocean, Midnight, Shape) and a size (Post, Story) at the top.
+2. Click anything on the design to change it:
+   - Add a photo: the background is removed and the person is placed for you.
+     Drag to move them. Click them for size, replace and remove.
+   - Name, country, category and the small text at the top: click and type.
+     The boxes grow with the text. "Messengers of Peace Awards" cannot be changed.
+   - Flag: click it, type a country, press the flag.
+   - + NSO logo: your logo goes to the right, the approved logos to the left.
+3. Press Download for an image (PNG), a video (MP4) or a full set as a ZIP.
 
-Many awardees: Import a list (CSV) with the columns Name, Country, Category.
+Many awardees: Awardees > Import a list (CSV) with the columns Name, Country, Category.
 See Sample_List.csv.
-Your own logo: Text on every design > Add your NSO logo.
-Moving to another computer: Save project, then Open project there.
+Moving to another computer: Awardees > Save project, then Open project there.
 
 PRIVACY
-Photos and names stay on your computer. The studio makes no internet connection.
-Work is remembered in the browser; on a shared computer, remove the awardees when done.
-
-PUTTING IT ONLINE (optional)
-The folder is a plain website. Upload it to any HTTPS web host, behind a password
-until the launch date.
+Photos and names stay on your computer. They are not uploaded.
+Work is remembered in the browser. On a shared computer, press
+Awardees > Clear all work from this browser when done.
 
 CREDITS
 IS-Net background removal (Apache 2.0), YuNet face detection (MIT), ONNX Runtime Web (MIT),

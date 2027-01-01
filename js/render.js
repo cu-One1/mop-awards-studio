@@ -107,20 +107,50 @@ vec2 s=P+d-.5,f=fract(s);ivec2 i=ivec2(floor(s));vec4 c=vec4(0);for(int y=-1;y<3
   }
   const flagW = (S, h) => { const f = S.flag || res.flag(S.cc); return f && f.width && f.height ? h * Math.min(2.6, f.width / f.height) : h * 1.5; };      // every flag keeps its official proportions
   function flag(x, S, X, Y, w, h) { const f = S.flag || res.flag(S.cc); if (f) x.drawImage(f, X, Y, w, h); else { x.fillStyle = '#c9ced3'; x.fillRect(X, Y, w, h); text(x, X + w / 2, Y + h * .62, h * .34, IN, '#4d006e', 'FLAG', 'center'); } }
-  function pair(x, X, Y, s, c, A, B, right) { // "Country | Category"
-    const sep = B ? ' | ' : '', w1 = real(NR, s, A + sep), w2 = real(NL, s, B); if (rtl(A)) { text(x, X, Y, s, NL, c, B); text(x, X + w2, Y, s, NR, c, sep + A); x.textAlign = 'left'; } else { text(x, X, Y, s, NR, c, A + sep); text(x, X + w1, Y, s, NL, c, B); }
+  // "Country | Category": the flag, the boxes and both texts are placed from the length of the words
+  function line(S, G) {
+    const A = S.country, B = S.category, sep = B ? ' | ' : '', f = A + sep, r = rtl(A); let g;
+    if (!G.sh) g = { flag: [89.3, 1168.8 + G.co, flagW(S, 37.2), 37.2], X: 89.3, y: 1256.2 + G.co, s: Math.min(35.09, 35.09 * 820 / (width(NR, 35.09, f) + width(NL, 35.09, B))) };
+    else {
+      const fw = flagW(S, 56.9), w = width(NR, 26.03, f) + width(NL, 26.03, B), sc = Math.min(1, (870 - fw) / w), bw = Math.max(70, w * sc + 45.5), tot = bw + fw + 24.4, X = 540 - tot / 2, Y = 1167.3 + G.co;
+      g = { box: [X, Y, tot, 73], flag: [X + 10, Y + 8, fw, 56.9], plate: [X + fw + 14.4, Y + 8, bw, 56.9], X: X + fw + 37.2, y: Y + 45.4, s: 26.03 * sc };
+    }
+    const w1 = real(NR, g.s, f), wa = real(NR, g.s, A), w2 = real(NL, g.s, B); g.r = r; g.end = g.X + w1 + w2;
+    g.country = { x: r ? g.X + w2 + w1 - wa : g.X, w: wa }; g.category = { x: r ? g.X : g.X + w1, w: w2 }; g.sep = g.X + w2; return g;
   }
+  function pair(x, g, c, A, B) {
+    const { y, s } = g, sep = B ? ' | ' : '';
+    if (g.r) { text(x, g.category.x, y, s, NL, c, B); text(x, g.sep, y, s, NR, c, sep); text(x, g.country.x, y, s, NR, c, A); } else { text(x, g.X, y, s, NR, c, A + sep); text(x, g.category.x, y, s, NL, c, B); }
+  }
+  // the two lines at the top: each pair shares the width, so long text gets smaller instead of colliding
+  function heads(C, G) {
+    const y = 87.9 + G.hd, o = {}; for (const [l, r, d] of [['h1', 'h3', 0], ['h2', 'h4', 22]]) { const a = real(IN, 15, C[l]), b = real(IN, 15, C[r]), s = 15 * Math.min(1, 849 / (a + b || 1)); o[l] = { x: 100, y: y + d, s, a: 'left', w: a * s / 15 }; o[r] = { x: 979, y: y + d, s, a: 'right', w: b * s / 15 }; } return o;
+  }
+  function nsoBox(C, G) { const n = C.nso, Y = 1345 + G.lg; if (!n) return [799, Y - 36, 180, 72]; const k = Math.min(300 / n.width, 76 / n.height), w = n.width * k, h = n.height * k; return [979 - w, Y - h / 2, w, h]; }
+  // ---- where each part that can be edited is: rect = [x, y, w, h], run = one piece of text and where it starts in what was typed
+  function spots(S, C, o, G) {
+    const g = line(S, G), H = heads(C, G), u = G.up, out = {}, m = [...S.name.matchAll(/\S+/g)], one = (t, x, w, y, s, f) => [{ i: 0, t, x, w, y, s, f, r: rtl(t) }];
+    const put = (k, runs, rect) => out[k] = { runs, rect }, X0 = Math.min(...G.words.map(w => w.x)), X1 = Math.max(...G.words.map(w => w.x + w.w)), Y0 = G.words[0].y, Y1 = G.words.at(-1).y;
+    put('name', G.words.map((w, i) => ({ i: m[i]?.index || 0, t: w.t, x: w.x, w: w.w, y: w.y, s: G.fs, f: GT, r: rtl(w.t) })), [X0 - 12, Y0 - G.fs * .88, X1 - X0 + 24, Y1 - Y0 + G.fs * 1.16]);
+    const th = G.sh ? 56.9 : g.s * 1.4, ty = G.sh ? g.flag[1] : g.y - g.s * 1.05; for (const k of ['country', 'category']) put(k, one(S[k], g[k].x, g[k].w, g.y, g.s, k === 'country' ? NR : NL), [g[k].x - 6, ty, g[k].w + 12, th]);
+    if (!S.category) out.category.rect = [g.end + (G.sh ? 34 : 16), ty, 170, th];
+    for (const k of ['h2', 'h3', 'h4']) { const h = H[k], x = h.a === 'left' ? h.x : h.x - h.w; put(k, one(C[k], x, h.w, h.y, h.s, IN), [x - 10, h.y - (k === 'h3' ? 30 : 13), h.w + 20, k === 'h3' ? 35 : 30]); }
+    out.flag = { rect: g.flag }; out.nso = { rect: nsoBox(C, G) }; out.photo = { rect: [u[1] + 220 * u[0], u[2] + 150 * u[0], 640 * u[0], 690 * u[0]] }; return out;
+  }
+  const caret = (runs, i) => { let n = 0; runs.forEach((r, j) => { if (r.i <= i) n = j; }); const r = runs[n], over = i - r.i - r.t.length, d = real(r.f, r.s, r.t.slice(0, i - r.i)) + (over > 0 && n === runs.length - 1 ? over * real(r.f, r.s, ' ') : 0); return { x: r.r ? r.x + r.w - d : r.x + d, y: r.y, s: r.s }; };
+  const nearest = (runs, x, y) => { let best = 0, d = 1e9; for (const r of runs) for (let j = 0; j <= r.t.length; j++) { const c = caret([r], r.i + j), q = Math.abs(c.y - c.s * .35 - y) * 4 + Math.abs(c.x - x); if (q < d) { d = q; best = r.i + j; } } return best; };
   const P = {
     base(x, S, C, o, G) {
       const L = G.L; x.fillStyle = L.bg; x.fillRect(0, 0, 1080, G.H);
       if (!G.sh) { x.save(); x.translate(G.up[1], G.up[2]); x.scale(G.up[0], G.up[0]); x.fillStyle = L.shape; x.fill(new Path2D(L.path)); x.restore(); x.fillStyle = L.low; x.fillRect(0, G.sp, 1080, G.H); }
     },
+    // with an NSO logo, the approved logos sit at the left margin and the NSO logo at the right margin
     logos(x, S, C, o, G) {
-      const n = C.nso; let dx = 0; if (n) { const mh = 62, mw = 150, s = Math.min(mw / n.width, mh / n.height), w = n.width * s, h = n.height * s; const X = G.sh ? 815 : 632; if (G.sh) dx = -(w + 34) / 2; x.drawImage(n, X + dx, 1345 + G.lg - h / 2, w, h); }
-      x.drawImage(res.logos[G.L.logos], dx, G.lg, 1080, 1440);
+      const n = C.nso, b = nsoBox(C, G); if (n) x.drawImage(n, ...b);
+      x.drawImage(res.logos[G.L.logos], n && G.sh ? -196 : 0, G.lg, 1080, 1440);
     },
     person,
-    header(x, S, C, o, G) { const y = 87.9 + G.hd, c = G.L.head; text(x, 100, y, 15, IN, c, C.h1); text(x, 100, y + 22, 15, IN, c, C.h2); text(x, 979, y, 15, IN, c, C.h3, 'right'); text(x, 979, y + 22, 15, IN, c, C.h4, 'right'); },
+    header(x, S, C, o, G) { const c = G.L.head; for (const [k, h] of Object.entries(heads(C, G))) text(x, h.x, h.y, h.s, IN, c, C[k], h.a); },
     banner(x, S, C, o, G) {
       const a = real(NL, 34.12, C.b1), b = real(GTI, 34.12, C.b2), g = C.b1 && C.b2 ? 11.4 : 0, dflt = C.b1 === 'MESSENGERS OF PEACE' && C.b2 === 'AWARDS', bx = 452, ex = dflt ? 0 : (69.1 + a + g + b) - 603, sc = Math.min(1, 960 / (600 + ex));
       x.save(); x.translate((G.sh ? 179.5 : 0) - (G.sh ? ex * sc / 2 + 0 : 0), G.bn); if (sc < 1) { x.translate(40.6, 880); x.scale(sc, sc); x.translate(-40.6, -880); }
@@ -128,10 +158,9 @@ vec2 s=P+d-.5,f=fract(s);ivec2 i=ivec2(floor(s));vec4 c=vec4(0);for(int y=-1;y<3
     },
     name(x, S, C, o, G) { for (const w of G.words) text(x, w.x, w.y, G.fs, GT, G.L.name, w.t), x.textAlign = 'left'; },
     country(x, S, C, o, G) {
-      const A = S.country, B = S.category, f = A + (B ? ' | ' : '');
-      if (!G.sh) { const w = flagW(S, 37.2); flag(x, S, 89.3, 1168.8 + G.co, w, 37.2); if (w > 37) { x.strokeStyle = 'rgba(77,0,110,.25)'; x.lineWidth = 1; x.strokeRect(89.8, 1169.3 + G.co, w - 1, 36.2); } const s = Math.min(35.09, 35.09 * 820 / (width(NR, 35.09, f) + width(NL, 35.09, B))); pair(x, 89.3, 1256.2 + G.co, s, '#4d006e', A, B); return; }
-      const fw = flagW(S, 56.9), w = width(NR, 26.03, f) + width(NL, 26.03, B), sc = Math.min(1, (870 - fw) / w), bw = w * sc + 45.5, tot = bw + fw + 24.4, X = 540 - tot / 2, Y = 1167.3 + G.co;
-      x.fillStyle = '#0094b4'; x.fillRect(X, Y, tot, 73); flag(x, S, X + 10, Y + 8, fw, 56.9); x.fillStyle = '#622599'; x.fillRect(X + fw + 14.4, Y + 8, bw, 56.9); pair(x, X + fw + 37.2, Y + 45.4, 26.03 * sc, '#fff3ec', A, B);
+      const g = line(S, G), [X, Y, w, h] = g.flag;
+      if (!G.sh) { flag(x, S, X, Y, w, h); if (w > 37) { x.strokeStyle = 'rgba(77,0,110,.25)'; x.lineWidth = 1; x.strokeRect(X + .5, Y + .5, w - 1, h - 1); } pair(x, g, '#4d006e', S.country, S.category); return; }
+      x.fillStyle = '#0094b4'; x.fillRect(...g.box); flag(x, S, X, Y, w, h); x.fillStyle = '#622599'; x.fillRect(...g.plate); pair(x, g, '#fff3ec', S.country, S.category);
     }
   };
   function stitch(x, G, q) {
@@ -172,5 +201,5 @@ vec2 s=P+d-.5,f=fract(s);ivec2 i=ivec2(floor(s));vec4 c=vec4(0);for(int y=-1;y<3
       }
     }
   }
-  return { Scene, FPS, FRAMES, init: r => res = r, place, auto, mk, rtl };
+  return { Scene, spots, caret, nearest, FPS, FRAMES, init: r => res = r, place, auto, mk, rtl };
 })();
