@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Messengers of Peace Awards Studio</title>
+<meta name="claude:search" content="A studio for making Messengers of Peace Awards announcements. Add a photo, the background is removed, edit the name, flag, country and text, choose one of three designs and two sizes, and save an image or an animated video.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Messengers of Peace <i>Awards Studio</i></h1>
+  <span id="saved" role="status"></span>
+  <button id="open" class="ghost">Open project</button>
+  <button id="save" class="ghost">Save project</button>
+  <input type="file" id="openFile" accept=".json" hidden>
+</header>
+<main>
+  <nav aria-label="Awardees">
+    <h2>Awardees</h2>
+    <ul id="list"></ul>
+    <button id="add">Add awardee</button>
+    <button id="csv" class="link">Import a list (CSV)</button>
+    <input type="file" id="csvFile" accept=".csv,text/csv" hidden>
+  </nav>
+
+  <section id="stage" aria-label="Design preview">
+    <div class="bar">
+      <div class="seg" id="sizes" role="group" aria-label="Size"><button data-v="4x5">Post 1080 × 1350</button><button data-v="9x16">Story 1080 × 1920</button></div>
+      <div class="seg" id="tools" role="group" aria-label="Photo tool"><button data-v="move">Move</button><button data-v="erase">Erase</button><button data-v="restore">Restore</button></div>
+    </div>
+    <div id="brush" hidden><label>Brush size <input type="range" id="bsize" min="8" max="160" value="50"></label><button id="undo" class="link">Undo</button></div>
+    <div id="wrap"><canvas id="cv" tabindex="0" aria-label="Design. Drag to move the person, scroll to resize, arrow keys to nudge."></canvas><div id="busy" hidden><b id="busyT"></b><progress id="busyP" max="1" value="0"></progress></div><div id="drop" hidden>Drop the photo here</div></div>
+    <div class="play"><button id="play">Play motion</button><input type="range" id="time" min="0" max="1" step="0.001" value="1" aria-label="Moment in the animation"><output id="clock">Still</output></div>
+    <div id="designs" role="group" aria-label="Design"></div>
+  </section>
+
+  <form id="panel" aria-label="Content" onsubmit="return false">
+    <fieldset>
+      <legend>Photo</legend>
+      <label class="pick" id="pick">Choose a photo<input type="file" id="photo" accept="image/*"></label>
+      <p id="note" role="status">The background is removed automatically. The photo never leaves this computer.</p>
+      <div id="photoTools" hidden>
+        <label>Person size <input type="range" id="zoom" min="0.5" max="2" step="0.005"></label>
+        <div id="shapeTools">
+          <label>How far they step out of the shape <input type="range" id="pop" min="200" max="760" step="5"></label>
+          <label>Behind the person <select id="bg"><option value="photo">Original photo</option><option value="colour">Brand colour</option></select></label>
+          <label class="tick"><input type="checkbox" id="wide"> Wide shape for groups</label>
+        </div>
+        <div class="row"><button type="button" id="centre" class="link">Reset position</button><button type="button" id="recut" class="link">Reset cut-out</button></div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Awardee</legend>
+      <label>Name <textarea id="name" rows="2"></textarea></label>
+      <p>Splits over two lines by itself. Press Enter to choose the break.</p>
+      <label>Flag <input id="ccq" type="search" placeholder="Type a country" autocomplete="off" aria-controls="flags"></label>
+      <div id="flags" role="group" aria-label="Flags"></div>
+      <p id="noflag" hidden>No country matches. Check the spelling, or upload a flag below.</p>
+      <label class="pick small">Upload a flag instead<input type="file" id="flagFile" accept="image/*"></label>
+      <label>Country <input id="country"></label>
+      <label>Category <input id="category"></label>
+    </fieldset>
+    <fieldset>
+      <legend>Text on every design</legend>
+      <label>Purple label <input id="b1"></label><label>Purple label, bold part <input id="b2"></label>
+      <label>Top left <input id="h1"><input id="h2" aria-label="Top left, second line"></label>
+      <label>Top right <input id="h3"><input id="h4" aria-label="Top right, second line"></label>
+      <label class="pick small">Add your NSO logo<input type="file" id="nsoFile" accept="image/*"></label>
+      <button type="button" id="nsoX" class="link" hidden>Remove NSO logo</button>
+      <button type="button" id="textX" class="link">Restore approved text</button>
+    </fieldset>
+    <fieldset id="get">
+      <legend>Download</legend>
+      <button type="button" id="png">Download image</button>
+      <button type="button" id="mp4">Download video</button>
+      <details><summary>Download a full set</summary>
+        <label>Awardees <select id="who"><option value="one">This awardee</option><option value="all">Everyone in the list</option></select></label>
+        <div class="ticks" id="set"><label class="tick"><input type="checkbox" value="o1" checked> Ocean</label><label class="tick"><input type="checkbox" value="o2" checked> Midnight</label><label class="tick"><input type="checkbox" value="o3" checked> Shape</label><label class="tick"><input type="checkbox" value="4x5" checked> Post</label><label class="tick"><input type="checkbox" value="9x16" checked> Story</label><label class="tick"><input type="checkbox" value="png" checked> Images</label><label class="tick"><input type="checkbox" value="mp4"> Videos</label></div>
+        <button type="button" id="zip">Download as ZIP</button>
+      </details>
+      <div id="job" hidden><p id="jobT" role="status"></p><progress id="jobP" max="1" value="0"></progress><button type="button" id="stop" class="link">Cancel</button></div>
+      <p id="err" role="alert"></p>
+    </fieldset>
+  </form>
+</main>
+<script src="js/assets.js"></script>
+<script src="js/flags.js"></script>
+<script src="js/fflate.js"></script>
+<script src="js/mp4-muxer.js"></script>
+<script src="js/render.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

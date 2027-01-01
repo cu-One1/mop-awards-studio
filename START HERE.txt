@@ -1,0 +1,28 @@
+MESSENGERS OF PEACE AWARDS STUDIO
+
+Open index.html in the latest Chrome or Edge on a computer. Nothing to install.
+Keep the whole folder together.
+
+1. Choose a photo. The background is removed and the person is placed for you.
+   Use Erase and Restore to correct an edge.
+2. Type the name, type a country to find its flag, press it, and set the category.
+3. Pick a design (Ocean, Midnight, Shape) and a size (Post, Story).
+4. Download an image (PNG) or a video (MP4), or a full set as a ZIP.
+
+Many awardees: Import a list (CSV) with the columns Name, Country, Category.
+See Sample_List.csv.
+Your own logo: Text on every design > Add your NSO logo.
+Moving to another computer: Save project, then Open project there.
+
+PRIVACY
+Photos and names stay on your computer. The studio makes no internet connection.
+Work is remembered in the browser; on a shared computer, remove the awardees when done.
+
+PUTTING IT ONLINE (optional)
+The folder is a plain website. Upload it to any HTTPS web host, behind a password
+until the launch date.
+
+CREDITS
+IS-Net background removal (Apache 2.0), YuNet face detection (MIT), ONNX Runtime Web (MIT),
+mp4-muxer (MIT), fflate (MIT), country-flags (public domain), Noto Sans and Inter (SIL OFL).
+Scouts GT Planar is World Scouting's licensed typeface, for World Scouting use only.
